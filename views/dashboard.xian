@@ -1,0 +1,817 @@
+{{> head}}
+<style>
+  /* RestoPOS System Dark Theme - Matching the Entire Application */
+  :root {
+    --rp-bg: #111512;
+    --rp-card: #1a211d;
+    --rp-card-hover: #222b25;
+    --rp-border: #26352b;
+    --rp-line: #303a34;
+    --rp-text-main: #edf2ee;
+    --rp-text-muted: #9da8a1;
+    --rp-text-dim: #717d75;
+    --rp-green-accent: #263b30;
+    --rp-green-text: #8acb74;
+    --rp-forest: #2f6547;
+    --rp-forest-hover: #3b7c58;
+  }
+
+  body {
+    background-color: #111512 !important;
+    color: #edf2ee !important;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+  }
+
+  .app-shell {
+    background: #111512 !important;
+  }
+
+  .main-area {
+    background: #111512 !important;
+  }
+
+  .sidebar {
+    background: #1a211d !important;
+    border-right: 1px solid #26352b !important;
+  }
+  .side-brand {
+    color: #edf2ee !important;
+  }
+  .side-nav a {
+    color: #aeb8b2 !important;
+  }
+  .side-nav a.active {
+    background: #24362d !important;
+    color: #9acaaa !important;
+  }
+
+  .dash-wrapper {
+    padding: 24px 32px 48px;
+    background: #111512;
+    min-height: calc(100vh - 72px);
+    box-sizing: border-box;
+  }
+
+  /* Top Bar Header */
+  .dash-head-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .dash-head-title h1 {
+    font-family: "Manrope", sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #edf2ee;
+    margin: 0;
+    line-height: 1.15;
+  }
+  .dash-head-title p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #9da8a1;
+    font-weight: 500;
+  }
+
+  .dash-user-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #26352b;
+    border-radius: 50%;
+    background: #1a211d;
+    color: #edf2ee;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover {
+    background: #222b25;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #142219;
+    color: #edf2ee;
+    border: 1px solid #26352b;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  .profile-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .profile-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #edf2ee;
+  }
+  .profile-role {
+    font-size: 12px;
+    color: #9da8a1;
+  }
+
+  .top-signout {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #374151 !important;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    background: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .top-signout:hover {
+    background: #f3f4f6 !important;
+    color: #b84e4e !important;
+    transform: translateY(-1px);
+  }
+
+  /* 4 Metric KPI Cards - System Dark Emerald / Charcoal */
+  .metrics-ribbon {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 1024px) {
+    .metrics-ribbon {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .metrics-ribbon {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stat-card {
+    background: #1a211d;
+    border: 1px solid #26352b;
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: #384e3f;
+  }
+
+  /* Soft dark gradient tints */
+  .stat-sales {
+    background: linear-gradient(180deg, #1a211d 65%, #15261c 100%);
+    border-color: #274330;
+  }
+  .stat-orders {
+    background: linear-gradient(180deg, #1a211d 65%, #15232d 100%);
+    border-color: #223e50;
+  }
+  .stat-aov {
+    background: linear-gradient(180deg, #1a211d 65%, #211c2c 100%);
+    border-color: #3b2c4e;
+  }
+  .stat-stock {
+    background: linear-gradient(180deg, #1a211d 65%, #291e17 100%);
+    border-color: #4a3423;
+  }
+
+  .stat-icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .stat-sales .stat-icon-wrap { background: #263b30; color: #8acb74; }
+  .stat-orders .stat-icon-wrap { background: #1c3242; color: #38bdf8; }
+  .stat-aov .stat-icon-wrap { background: #2b1f3c; color: #c084fc; }
+  .stat-stock .stat-icon-wrap { background: #3b281c; color: #fb923c; }
+
+  .stat-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #9da8a1;
+    margin-bottom: 2px;
+  }
+  .stat-value {
+    font-family: "Manrope", sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #edf2ee;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+  .stat-trend {
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .trend-green { color: #8acb74; }
+  .trend-blue { color: #38bdf8; }
+  .trend-purple { color: #c084fc; }
+  .trend-orange { color: #fb923c; }
+
+  /* Main Grid Split */
+  .dash-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .dash-main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .content-panel {
+    background: #1a211d;
+    border: 1px solid #26352b;
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+  .panel-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .panel-heading-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel-icon-pill {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #263b30;
+    color: #8acb74;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+  }
+  .panel-heading-text h2 {
+    font-family: "Manrope", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #edf2ee;
+    margin: 0;
+  }
+  .panel-heading-text p {
+    font-size: 12px;
+    color: #9da8a1;
+    margin: 2px 0 0;
+  }
+  .view-all-pill {
+    background: #202824;
+    border: 1px solid #26352b;
+    color: #edf2ee;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .view-all-pill:hover {
+    background: #26352b;
+    color: #8acb74;
+  }
+
+  /* Weekly Sales Overview Chart */
+  .chart-canvas-area {
+    position: relative;
+    padding-left: 38px;
+    padding-top: 25px;
+    height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .chart-y-axis {
+    position: absolute;
+    left: 0;
+    top: 20px;
+    bottom: 28px;
+    width: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: #717d75;
+    text-align: right;
+  }
+  .chart-grid-lines {
+    position: absolute;
+    left: 38px;
+    right: 0;
+    top: 26px;
+    bottom: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .chart-grid-line {
+    width: 100%;
+    height: 1px;
+    border-bottom: 1px dashed #28372d;
+  }
+
+  .chart-columns {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 160px;
+    position: relative;
+    z-index: 2;
+    padding: 0 10px;
+  }
+  .chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-top-value {
+    font-size: 11px;
+    font-weight: 700;
+    color: #d1dcce;
+    margin-bottom: 6px;
+    white-space: nowrap;
+  }
+  .bar-pillar {
+    width: 44px;
+    max-width: 80%;
+    background: linear-gradient(180deg, #2f6547 0%, #1e4530 100%);
+    border-radius: 4px 4px 0 0;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+  .bar-pillar:hover {
+    background: linear-gradient(180deg, #42865f 0%, #295c3f 100%);
+    filter: brightness(1.15);
+  }
+  .chart-x-labels {
+    display: flex;
+    justify-content: space-around;
+    padding-top: 10px;
+    border-top: 1px solid #26352b;
+    margin-top: 4px;
+    color: #9da8a1;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .x-label-item {
+    flex: 1;
+    text-align: center;
+  }
+
+  /* Recent POS Orders Table */
+  .orders-table-box {
+    overflow-x: auto;
+  }
+  .orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .orders-table th {
+    text-align: left;
+    padding: 10px 14px;
+    color: #9da8a1;
+    font-weight: 600;
+    font-size: 12px;
+    background: #202824;
+    border-bottom: 1px solid #26352b;
+  }
+  .orders-table th:first-child { border-radius: 8px 0 0 8px; }
+  .orders-table th:last-child { border-radius: 0 8px 8px 0; }
+  .orders-table td {
+    padding: 14px;
+    border-bottom: 1px solid #233027;
+    color: #d1dcce;
+    vertical-align: middle;
+  }
+  .orders-table tr:hover td {
+    background: #202923;
+  }
+  .table-invoice {
+    font-weight: 600;
+    color: #edf2ee;
+  }
+  .table-total {
+    font-weight: 700;
+    color: #edf2ee;
+  }
+  .pay-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pay-pill-cash {
+    background: #233d2c;
+    color: #86efac;
+    border: 1px solid #2f5a3c;
+  }
+  .pay-pill-gcash {
+    background: #1e3342;
+    color: #7dd3fc;
+    border: 1px solid #2c4d63;
+  }
+  .pay-pill-card {
+    background: #2e233d;
+    color: #d8b4fe;
+    border: 1px solid #4a3663;
+  }
+
+  /* Right Column: RestoPOS Promotional Banner Card */
+  .promo-banner-card {
+    background: linear-gradient(180deg, #153a23 0%, #0d2315 100%);
+    border: 1px solid #274b33;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 20px 24px;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  .brand-logo-cursive {
+    font-family: "Georgia", "Playfair Display", serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 34px;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    position: relative;
+    display: inline-block;
+  }
+  .brand-sparkles {
+    position: absolute;
+    top: -10px;
+    right: -16px;
+    font-size: 18px;
+    color: #fbbf24;
+  }
+  .brand-tagline-gold {
+    font-family: "Georgia", serif;
+    font-style: italic;
+    color: #fde68a;
+    font-size: 13px;
+    margin: 6px 0 0;
+    letter-spacing: 0.02em;
+  }
+
+  .promo-food-image {
+    width: 100%;
+    height: 195px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 22px 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .btn-go-to-pos {
+    background: #e68a33;
+    color: #111827 !important;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 11px 30px;
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(230, 138, 51, 0.4);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn-go-to-pos:hover {
+    background: #f59e0b;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(230, 138, 51, 0.55);
+  }
+</style>
+
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark">R</span><span>RestoPOS</span></div>
+      
+      <div class="nav-label">OVERVIEW</div>
+      <nav class="side-nav">
+        <a class="active" href="/dashboard"><span class="nav-dot"></span><span>Dashboard</span></a>
+        <a href="/pos"><span class="nav-dot"></span><span>Point of Sale</span></a>
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/reports"><span class="nav-dot"></span><span>Reports</span></a>
+        <a href="/archive"><span class="nav-dot"></span><span>Archive</span></a>
+      </nav>
+      {{#ifCond userRole "admin"}}
+      <div class="nav-label">MANAGEMENT</div>
+      <nav class="side-nav">
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/inventory"><span class="nav-dot"></span><span>Inventory</span></a>
+        <a href="/customers"><span class="nav-dot"></span><span>Customers</span></a>
+        <a href="/suppliers"><span class="nav-dot"></span><span>Suppliers</span></a>
+      </nav>
+      <div class="nav-label">ADMINISTRATION</div>
+      <nav class="side-nav"><a href="/users"><span class="nav-dot"></span><span>User Accounts</span></a></nav>
+      <div class="nav-label">OPERATIONS</div>
+      <nav class="side-nav">
+        <a href="/purchases"><span class="nav-dot"></span><span>Purchases</span></a>
+      </nav>
+      {{/ifCond}}
+    </aside>
+
+    <section class="main-area">
+      <div class="dash-wrapper">
+        <!-- Top Bar Header matching system colors -->
+        <header class="dash-head-bar">
+          <div class="dash-head-title">
+            <h1>{{#if isStaff}}Staff Dashboard{{else}}Dashboard{{/if}}</h1>
+            <p>Welcome back, {{userName}}!</p>
+          </div>
+
+          <div class="dash-user-section" style="display:flex;align-items:center;gap:14px;">
+            <button class="icon-btn" aria-label="Notifications" onclick="alert('POS System Notifications: All systems operational.')">•</button>
+            <div class="avatar" data-user-avatar>{{userName}}</div>
+            <div class="profile-copy">
+              <div class="profile-name" style="font-weight:700;color:#edf2ee;font-size:14px;line-height:1.2;">{{userName}}</div>
+              <div class="profile-role" style="font-size:12px;color:#9da8a1;line-height:1.2;">{{userRole}}</div>
+            </div>
+            <a href="/logout" class="top-signout">Sign out</a>
+          </div>
+        </header>
+
+        <!-- 4 KPI Cards (System Dark Theme) -->
+        <section class="metrics-ribbon">
+          <!-- Card 1: Today's Sales -->
+          <article class="stat-card stat-sales">
+            <div class="stat-icon-wrap">₱</div>
+            <div class="stat-info">
+              <span class="stat-title">Today's Sales</span>
+              <span class="stat-value currency-display" id="valTodaySales">{{totalSales}}</span>
+              <span class="stat-trend trend-green">↑ {{#if salesGrowthText}}{{salesGrowthText}}{{else}}+12% vs yesterday{{/if}}</span>
+            </div>
+          </article>
+
+          <!-- Card 2: Total Orders -->
+          <article class="stat-card stat-orders">
+            <div class="stat-icon-wrap">
+              <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 10H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5zM3.14 4l1.25 5h8.22l1.25-5H3.14zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-title">Today's Orders</span>
+              <span class="stat-value" id="valTotalOrders">{{totalOrders}}</span>
+              <span class="stat-trend trend-blue">↑ {{#if ordersGrowthText}}{{ordersGrowthText}}{{else}}+8% vs yesterday{{/if}}</span>
+            </div>
+          </article>
+
+          <!-- Card 3: Available Menu / Avg Order Value -->
+          <article class="stat-card stat-aov">
+            <div class="stat-icon-wrap">
+              <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5h-2v12h2V2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-2zM7 6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H7zM2 10a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1H2z"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-title">Available Menu</span>
+              <span class="stat-value">{{availableMenuCount}} Items</span>
+              <span class="stat-trend trend-green">Ready for POS orders</span>
+            </div>
+          </article>
+
+          <!-- Card 4: Low Stock Items -->
+          <article class="stat-card stat-stock">
+            <div class="stat-icon-wrap">
+              <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995z"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-title">Low Stock Items</span>
+              <span class="stat-value">{{lowStock}}</span>
+              <span class="stat-trend trend-orange">Requires attention</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Main Grid (Left: Chart + Orders, Right: Promo Banner) -->
+        <div class="dash-main-grid">
+          <!-- Left Column -->
+          <div>
+            <!-- Sales Overview Weekly Bar Chart -->
+            <section class="content-panel">
+              <div class="panel-top-row">
+                <div class="panel-heading-left">
+                  <div class="panel-icon-pill">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                  </div>
+                  <div class="panel-heading-text">
+                    <h2>Sales Overview</h2>
+                    <p>Revenue this week</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chart-canvas-area">
+                <!-- Y-axis labels -->
+                <div class="chart-y-axis">
+                  {{#each yTicks}}
+                    <span>{{this}}</span>
+                  {{else}}
+                    <span>15k</span>
+                    <span>10k</span>
+                    <span>5k</span>
+                    <span>0</span>
+                  {{/each}}
+                </div>
+
+                <!-- Grid lines -->
+                <div class="chart-grid-lines">
+                  <div class="chart-grid-line"></div>
+                  <div class="chart-grid-line"></div>
+                  <div class="chart-grid-line"></div>
+                  <div class="chart-grid-line"></div>
+                </div>
+
+                <!-- 7 Daily Bars -->
+                <div class="chart-columns" id="chartColumns">
+                  {{#each salesDays}}
+                  <div class="chart-col">
+                    <span class="bar-top-value currency-display">{{amountText}}</span>
+                  </div>
+                  {{else}}
+                  <div class="chart-col"><span class="bar-top-value">₱0</span><div class="bar-pillar" style="height: 10%; min-height: 8px;"></div></div>
+                  <div class="chart-col"><span class="bar-top-value">₱0</span><div class="bar-pillar" style="height: 10%; min-height: 8px;"></div></div>
+                  <div class="chart-col"><span class="bar-top-value">₱0</span><div class="bar-pillar" style="height: 10%; min-height: 8px;"></div></div>
+                  <div class="chart-col"><span class="bar-top-value">₱0</span><div class="bar-pillar" style="height: 10%; min-height: 8px;"></div></div>
+                  <div class="chart-col"><span class="bar-top-value">₱0</span><div class="bar-pillar" style="height: 10%; min-height: 8px;"></div></div>
+                  <div class="chart-col"><span class="bar-top-value">₱0</span><div class="bar-pillar" style="height: 10%; min-height: 8px;"></div></div>
+                  <div class="chart-col"><span class="bar-top-value">₱0</span><div class="bar-pillar" style="height: 10%; min-height: 8px;"></div></div>
+                  {{/each}}
+                </div>
+              </div>
+
+              <!-- X-axis Day labels -->
+              <div class="chart-x-labels">
+                {{#each salesDays}}
+                <div class="x-label-item">{{label}}</div>
+                {{else}}
+                <div class="x-label-item">Mon</div>
+                <div class="x-label-item">Tue</div>
+                <div class="x-label-item">Wed</div>
+                <div class="x-label-item">Thu</div>
+                <div class="x-label-item">Fri</div>
+                <div class="x-label-item">Sat</div>
+                <div class="x-label-item">Sun</div>
+                {{/each}}
+              </div>
+            </section>
+
+            <!-- Available Menu (View Menu, Prices, Stock) -->
+            <section class="content-panel" style="margin-top:20px;">
+              <div class="panel-top-row">
+                <div class="panel-heading-left">
+                  <div class="panel-icon-pill" style="background:#263b30;color:#8acb74;font-size:16px;">🍽</div>
+                  <div class="panel-heading-text">
+                    <h2>Available Menu</h2>
+                    <p>Live active products available for customer orders</p>
+                  </div>
+                </div>
+                <a href="/pos" class="btn-go-to-pos" style="padding:7px 18px;font-size:12px;">Take Order in POS →</a>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));gap:14px;margin-top:14px;">
+                {{#each availableMenuList}}
+                <div style="background:#202824;border:1px solid #26352b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+                  {{#if imageUrl}}
+                    <img src="{{imageUrl}}" alt="{{name}}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;background:#141a16;">
+                  {{else}}
+                    <div style="width:100%;height:100px;background:#161d19;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8acb74;font-size:26px;">🍲</div>
+                  {{/if}}
+                  <div>
+                    <div style="font-weight:700;color:#edf2ee;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{name}}</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+                      <span style="font-weight:800;color:#8acb74;font-size:14px;">{{priceText}}</span>
+                      <span style="font-size:11px;background:#143823;color:#4ade80;padding:2px 7px;border-radius:999px;font-weight:600;">Stock: {{stock}}</span>
+                    </div>
+                  </div>
+                </div>
+                {{else}}
+                <div style="grid-column:1/-1;text-align:center;padding:24px;color:#9da8a1;font-size:13px;">No menu items in stock right now.</div>
+                {{/each}}
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column: RestoPOS Food Banner Card -->
+          <div>
+            <div class="promo-banner-card">
+              <div>
+                <h3 class="brand-logo-cursive">
+                  RestoPOS
+                  <span class="brand-sparkles">✨</span>
+                </h3>
+                <p class="brand-tagline-gold">Smarter. Faster. Better.</p>
+              </div>
+
+              <img class="promo-food-image" src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80" alt="Special Dish">
+
+              <a href="/pos" class="btn-go-to-pos">Go to POS →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Enforce ₱ symbol on any currency rendered with $ by Node's locale
+      document.querySelectorAll(".currency-display, .table-total, .bar-top-value, .stat-value").forEach(el => {
+        if (el.textContent) {
+          el.textContent = el.textContent.replace(/^\$/, "₱").replace(/\s\$/g, " ₱");
+        }
+      });
+
+      // Compute Avg. Order Value if empty
+      const salesEl = document.getElementById("valTodaySales");
+      const ordersEl = document.getElementById("valTotalOrders");
+      const aovEl = document.getElementById("valAOV");
+      if (aovEl && (!aovEl.textContent.trim() || aovEl.textContent.trim() === "₱0.00" || aovEl.textContent.trim() === "$0.00")) {
+        const rawSales = salesEl ? parseFloat(salesEl.textContent.replace(/[^0-9.]/g, "")) || 0 : 0;
+        const rawOrders = ordersEl ? parseInt(ordersEl.textContent.replace(/[^0-9]/g, ""), 10) || 0 : 0;
+        if (rawOrders > 0 && rawSales > 0) {
+          const aov = rawSales / rawOrders;
+          aovEl.textContent = "₱" + aov.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      }
+
+      // If weekly bars have 0 heights but today has sales, ensure today's bar shows active height
+      const todaySalesVal = salesEl ? parseFloat(salesEl.textContent.replace(/[^0-9.]/g, "")) || 0 : 0;
+      if (todaySalesVal > 0) {
+        const currentDayIdx = (new Date().getDay() + 6) % 7; // 0 for Mon ... 6 for Sun
+        const chartCols = document.querySelectorAll("#chartColumns .chart-col");
+        if (chartCols && chartCols[currentDayIdx]) {
+          const bar = chartCols[currentDayIdx].querySelector(".bar-pillar");
+          const valTop = chartCols[currentDayIdx].querySelector(".bar-top-value");
+          if (bar && (!valTop.textContent.trim() || valTop.textContent.trim() === "₱0" || valTop.textContent.trim() === "$0")) {
+            valTop.textContent = "₱" + Math.round(todaySalesVal).toLocaleString("en-US");
+            bar.style.height = "75%";
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

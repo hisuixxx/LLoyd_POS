@@ -1,0 +1,28 @@
+{{> head}}
+<body>
+  <main class="auth-shell" style="grid-template-columns:1fr;place-items:center">
+    <form class="login-card" method="POST" action="/{{resource}}/{{record.id}}/update" {{#ifCond resource "products"}}enctype="multipart/form-data"{{/ifCond}} style="max-width:520px">
+      <div class="login-heading"><div><p class="eyebrow">UPDATE RECORD</p><h1>{{resourceTitle}}</h1></div></div>
+      {{#ifCond resource "products"}}<label>Product Name</label><div class="input-wrap"><input name="name" value="{{record.name}}" required></div>{{/ifCond}}
+      {{#ifCond resource "products"}}<label>SKU</label><div class="input-wrap"><input name="sku" value="{{record.sku}}" required></div>{{/ifCond}}
+      {{#ifCond resource "products"}}<label>Product Image</label>{{#if record.imageUrl}}<img class="product-table-image" src="{{record.imageUrl}}" alt="{{record.name}}">{{/if}}<div class="input-wrap"><input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>{{/ifCond}}
+      {{#ifCond resource "products"}}<label>Selling Price (₱)</label><div class="input-wrap"><input name="price" type="number" min="0" step="0.01" value="{{record.price}}" required></div>{{/ifCond}}
+      {{#ifCond resource "products"}}<label>Stock</label><div class="input-wrap"><input name="stock" type="number" min="0" value="{{record.stock}}" required></div>{{/ifCond}}
+      {{#ifCond resource "products"}}<label>Status</label><div class="input-wrap"><select name="status" required><option value="active" {{#if record.isActive}}selected{{/if}}>Available</option><option value="inactive" {{#unless record.isActive}}selected{{/unless}}>Unavailable</option></select></div>{{/ifCond}}
+      {{#ifCond resource "categories"}}<label>Name</label><div class="input-wrap"><input name="name" value="{{record.name}}" required></div>{{/ifCond}}
+      {{#ifCond resource "categories"}}<label>Description</label><div class="input-wrap"><input name="description" value="{{record.description}}"></div>{{/ifCond}}
+      {{#ifCond resource "customers"}}<label>Name</label><div class="input-wrap"><input name="name" value="{{record.name}}" required></div>{{/ifCond}}
+      {{#ifCond resource "customers"}}<label>Email</label><div class="input-wrap"><input name="email" type="email" value="{{record.email}}"></div>{{/ifCond}}
+      {{#ifCond resource "customers"}}<label>Phone</label><div class="input-wrap"><input name="phone" value="{{record.phone}}"></div>{{/ifCond}}
+      {{#ifCond resource "customers"}}<label>Address</label><div class="input-wrap"><input name="address" value="{{record.address}}"></div>{{/ifCond}}
+      {{#ifCond resource "suppliers"}}<label>Name</label><div class="input-wrap"><input name="name" value="{{record.name}}" required></div>{{/ifCond}}
+      {{#ifCond resource "suppliers"}}<label>Contact Person</label><div class="input-wrap"><input name="contactPerson" value="{{record.contactPerson}}"></div>{{/ifCond}}
+      {{#ifCond resource "suppliers"}}<label>Email</label><div class="input-wrap"><input name="email" type="email" value="{{record.email}}"></div>{{/ifCond}}
+      {{#ifCond resource "suppliers"}}<label>Phone</label><div class="input-wrap"><input name="phone" value="{{record.phone}}"></div>{{/ifCond}}
+      {{#ifCond resource "suppliers"}}<label>Address</label><div class="input-wrap"><input name="address" value="{{record.address}}"></div>{{/ifCond}}
+      <button class="primary-btn" type="submit">Save Changes</button>
+      <p class="register-copy"><a href="/{{resource}}">Cancel and return</a></p>
+    </form>
+  </main>
+</body>
+</html>

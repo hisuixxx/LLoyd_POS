@@ -1,0 +1,85 @@
+{{> head}}
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark">R</span><span>RestoPOS</span></div>
+      <div class="nav-label">OVERVIEW</div>
+      <nav class="side-nav">
+        <a href="/dashboard"><span class="nav-dot"></span><span>Dashboard</span></a>
+        <a href="/pos"><span class="nav-dot"></span><span>Point of Sale</span></a>
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/reports"><span class="nav-dot"></span><span>Reports</span></a>
+        <a href="/archive"><span class="nav-dot"></span><span>Archive</span></a>
+      </nav>
+      <div class="nav-label">MANAGEMENT</div>
+      <nav class="side-nav">
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/inventory"><span class="nav-dot"></span><span>Inventory</span></a>
+        <a href="/customers"><span class="nav-dot"></span><span>Customers</span></a>
+        <a href="/suppliers"><span class="nav-dot"></span><span>Suppliers</span></a>
+      </nav>
+      <div class="nav-label">ADMINISTRATION</div>
+      <nav class="side-nav">
+        <a class="active" href="/users"><span class="nav-dot"></span><span>User Accounts</span></a>
+      </nav>
+      <div class="nav-label">OPERATIONS</div>
+      <nav class="side-nav">
+        <a href="/purchases"><span class="nav-dot"></span><span>Purchases</span></a>
+      </nav>
+    </aside>
+    <section class="main-area">
+      <header class="topbar">
+        <h1>User Accounts</h1>
+        <div class="top-actions">
+          <div class="avatar" data-user-avatar>{{userName}}</div>
+          <div class="profile-copy">
+            <div class="profile-name">{{userName}}</div>
+            <div class="profile-role">{{userRole}}</div>
+          </div>
+          <a href="/logout" class="top-signout">Sign out</a>
+        </div>
+      </header>
+      <div class="content">
+        {{#if success_msg}}<div class="alert" style="background:#143823;color:#4ade80;padding:12px;border-radius:8px;margin-bottom:16px;">{{success_msg}}</div>{{/if}}
+        {{#if error_msg}}<div class="alert alert-error" style="background:#3b1818;color:#f87171;padding:12px;border-radius:8px;margin-bottom:16px;">{{error_msg}}</div>{{/if}}
+        <section class="panel form-panel">
+          <form method="POST" action="/users" class="crud-grid">
+            <input name="name" placeholder="Full name" required>
+            <input name="email" type="email" placeholder="Email address" required>
+            <input name="password" type="password" minlength="6" placeholder="Password" required>
+            <select name="role" required>
+              <option value="staff" selected>Staff</option>
+              <option value="cashier">Cashier</option>
+              <option value="manager">Manager</option>
+              <option value="client">Client</option>
+              <option value="admin">Admin</option>
+            </select>
+            <button class="primary-btn compact" type="submit">Create User</button>
+          </form>
+        </section>
+        <section class="panel table-panel">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Change Role</th><th>Actions</th></tr></thead>
+            <tbody>
+              {{#each users}}
+              <tr>
+                <td>{{name}}</td><td>{{email}}</td><td><span class="status">{{role}}</span></td>
+                <td>
+                  <form method="POST" action="/users/{{id}}/role" class="role-form">
+                    <select name="role" data-current-role="{{role}}" aria-label="Role">
+                      <option value="staff">Staff</option><option value="cashier">Cashier</option><option value="manager">Manager</option><option value="client">Client</option><option value="admin">Admin</option>
+                    </select>
+                    <button class="link-btn" type="submit">Update</button>
+                  </form>
+                </td>
+                <td><form method="POST" action="/users/{{id}}/delete" class="confirm-action" data-confirm="Delete this user account?"><button class="link-btn danger">Delete</button></form></td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

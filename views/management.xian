@@ -1,0 +1,126 @@
+{{> head}}
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark">R</span><span>RestoPOS</span></div>
+      <div class="nav-label">OVERVIEW</div>
+      <nav class="side-nav">
+        <a href="/dashboard"><span class="nav-dot"></span><span>Dashboard</span></a>
+        <a href="/pos"><span class="nav-dot"></span><span>Point of Sale</span></a>
+        <a {{#ifCond resource "products"}}class="active"{{/ifCond}} href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/reports"><span class="nav-dot"></span><span>Reports</span></a>
+        <a href="/archive"><span class="nav-dot"></span><span>Archive</span></a>
+      </nav>
+      {{#ifCond userRole "admin"}}
+      <div class="nav-label">MANAGEMENT</div>
+      <nav class="side-nav">
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/inventory"><span class="nav-dot"></span><span>Inventory</span></a>
+        <a href="/customers"><span class="nav-dot"></span><span>Customers</span></a>
+        <a href="/suppliers"><span class="nav-dot"></span><span>Suppliers</span></a>
+      </nav>
+      <div class="nav-label">ADMINISTRATION</div>
+      <nav class="side-nav"><a href="/users"><span class="nav-dot"></span><span>User Accounts</span></a></nav>
+      <div class="nav-label">OPERATIONS</div>
+      <nav class="side-nav"><a href="/purchases"><span class="nav-dot"></span><span>Purchases</span></a></nav>
+      {{/ifCond}}
+    </aside>
+    <section class="main-area">
+      <header class="topbar"><h1>{{resourceTitle}}</h1><div class="top-actions"><div class="avatar" data-user-avatar>{{userName}}</div><div class="profile-copy"><div class="profile-name">{{userName}}</div><div class="profile-role">{{userRole}}</div></div><a href="/logout" class="top-signout">Sign out</a></div></header>
+      <div class="content">
+        {{#if success_msg}}<div class="alert">{{success_msg}}</div>{{/if}}
+        {{#if error_msg}}<div class="alert alert-error">{{error_msg}}</div>{{/if}}
+        {{#if purchaseOnly}}
+          <section class="panel form-panel">
+            <form method="POST" action="/purchases" class="crud-grid">
+              <input name="referenceNo" placeholder="Reference number (optional)">
+              <select name="supplierId"><option value="">Select supplier</option>{{#each suppliers}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+              <select name="productId" required>{{#each products}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+              <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+              <input name="unitCost" type="number" min="0" step="0.01" placeholder="Unit cost" required>
+              <button class="primary-btn compact" type="submit">Create Purchase</button>
+            </form>
+          </section>
+        {{/if}}
+        {{#ifCond resource "products"}}
+          {{#ifCond userRole "admin"}}
+          <div class="product-toolbar">
+            <button id="openProductModal" class="primary-btn compact" type="button">Add Product</button>
+          </div>
+          <div id="productModal" class="product-modal" aria-hidden="true">
+            <div class="product-modal-card">
+              <div class="product-modal-head"><h2>Add Product</h2><button id="closeProductModal" class="modal-close" type="button" aria-label="Close">×</button></div>
+              <form method="POST" action="/products" enctype="multipart/form-data" class="product-modal-form">
+                <input name="name" placeholder="Product name" required>
+                <input name="sku" placeholder="SKU" required>
+                <input name="price" type="number" min="0" step="0.01" placeholder="Price (₱)" required>
+                <input name="stock" type="number" min="0" placeholder="Stock" required>
+                <label class="product-status-field"><span>Status</span><select name="status" aria-label="Product status" required>
+                  <option value="active" selected>Available</option>
+                  <option value="inactive">Unavailable</option>
+                </select></label>
+                <label class="product-upload-field"><span>Product image</span><input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>Choose image: JPG, PNG, WEBP or GIF</small></label>
+                <button class="primary-btn" type="submit">Add Product</button>
+              </form>
+            </div>
+          </div>
+          {{/ifCond}}
+        {{/ifCond}}
+        {{#unless salesOnly}}
+        {{#unless purchaseOnly}}
+        {{#unless inventoryOnly}}
+        {{#ifCond resource "products"}}
+        {{else}}
+          {{#ifCond userRole "admin"}}
+          <section class="panel form-panel">
+            <form method="POST" action="/{{resource}}" class="crud-grid">
+              {{#if fields}}
+                {{#each fields}}
+                  {{#ifCond this "sku"}}<input name="sku" placeholder="SKU" required>{{/ifCond}}
+                  {{#ifCond this "name"}}<input name="name" placeholder="Name" required>{{/ifCond}}
+                  {{#ifCond this "description"}}<input name="description" placeholder="Description">{{/ifCond}}
+                  {{#ifCond this "email"}}<input name="email" type="email" placeholder="Email">{{/ifCond}}
+                  {{#ifCond this "phone"}}<input name="phone" placeholder="Phone">{{/ifCond}}
+                  {{#ifCond this "address"}}<input name="address" placeholder="Address">{{/ifCond}}
+                  {{#ifCond this "contactPerson"}}<input name="contactPerson" placeholder="Contact person">{{/ifCond}}
+                  {{#ifCond this "price"}}<input name="price" type="number" min="0" step="0.01" placeholder="Selling price">{{/ifCond}}
+                  {{#ifCond this "cost"}}<input name="cost" type="number" min="0" step="0.01" placeholder="Cost">{{/ifCond}}
+                  {{#ifCond this "stock"}}<input name="stock" type="number" min="0" placeholder="Stock">{{/ifCond}}
+                  {{#ifCond this "reorderLevel"}}<input name="reorderLevel" type="number" min="0" placeholder="Reorder level">{{/ifCond}}
+                {{/each}}
+              {{/if}}
+              <input name="status" value="active" hidden>
+              <button class="primary-btn compact" type="submit">Add {{resourceTitle}}</button>
+            </form>
+          </section>
+          {{/ifCond}}
+        {{/ifCond}}
+        {{/unless}}
+        {{/unless}}
+        {{/unless}}
+
+        <section class="panel table-panel">
+          {{#if purchaseOnly}}
+            <table class="data-table"><thead><tr><th>Reference</th><th>Quantity</th><th>Unit Cost</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>{{#each records}}<tr><td>{{referenceNo}}</td><td>{{quantity}}</td><td>${{unitCost}}</td><td>${{total}}</td><td>{{status}}</td><td>{{#ifCond status "pending"}}<form method="POST" action="/purchases/{{id}}/receive" class="confirm-action" data-confirm="Receive this purchase and add stock?"><button class="link-btn">Receive</button></form>{{/ifCond}}</td></tr>{{/each}}</tbody></table>
+          {{else}}
+            {{#unless salesOnly}}
+              <table class="data-table">
+                <thead>{{#ifCond resource "products"}}<tr><th>Image</th><th>Product Name</th><th>SKU</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr>{{/ifCond}}{{#ifCond resource "categories"}}<tr><th>Name</th><th>Description</th><th></th></tr>{{/ifCond}}{{#ifCond resource "customers"}}<tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th></th></tr>{{/ifCond}}{{#ifCond resource "suppliers"}}<tr><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th></th></tr>{{/ifCond}}{{#ifCond resource "inventory"}}<tr><th>SKU</th><th>Name</th><th>Stock</th><th>Low Stock At</th><th>Stock Status</th></tr>{{/ifCond}}</thead>
+                <tbody>
+                  {{#each records}}
+                    {{#ifCond ../resource "products"}}<tr><td>{{#if imageUrl}}<img class="product-table-image" src="{{imageUrl}}" alt="{{name}}">{{else}}<span class="product-table-image-placeholder">{{name}}</span>{{/if}}</td><td>{{name}}</td><td>{{sku}}</td><td>₱{{price}}</td><td>{{stock}}</td><td>{{#if available}}<span class="status available status-available">AVAILABLE</span>{{else}}{{#if stock}}<span class="status available status-available">AVAILABLE</span>{{else}}<span class="status unavailable status-unavailable">UNAVAILABLE</span>{{/if}}{{/if}}</td><td class="product-actions"><a class="link-btn" href="/products/{{id}}/edit">Edit</a><form method="POST" action="/products/{{id}}/archive" class="confirm-action" data-confirm="Are you sure you want to archive this product? It will be moved to Archive."><button type="submit" class="link-btn archive-action-btn">Archive</button></form></td></tr>{{/ifCond}}
+                    {{#ifCond ../resource "categories"}}<tr><td>{{name}}</td><td>{{description}}</td><td><a class="link-btn" href="/categories/{{id}}/edit">Edit</a> <form method="POST" action="/categories/{{id}}/archive" class="confirm-action" data-confirm="Archive this category? It will be moved to Archive."><button type="submit" class="link-btn archive-action-btn">Archive</button></form></td></tr>{{/ifCond}}
+                    {{#ifCond ../resource "customers"}}<tr><td>{{name}}</td><td>{{email}}</td><td>{{phone}}</td><td>{{status}}</td><td><a class="link-btn" href="/customers/{{id}}/edit">Edit</a> <form method="POST" action="/customers/{{id}}/archive" class="confirm-action" data-confirm="Archive this customer? It will be moved to Archive."><button type="submit" class="link-btn archive-action-btn">Archive</button></form></td></tr>{{/ifCond}}
+                    {{#ifCond ../resource "suppliers"}}<tr><td>{{name}}</td><td>{{contactPerson}}</td><td>{{email}}</td><td>{{phone}}</td><td><a class="link-btn" href="/suppliers/{{id}}/edit">Edit</a> <form method="POST" action="/suppliers/{{id}}/archive" class="confirm-action" data-confirm="Archive this supplier? It will be moved to Archive."><button type="submit" class="link-btn archive-action-btn">Archive</button></form></td></tr>{{/ifCond}}
+                    {{#ifCond ../resource "inventory"}}<tr><td>{{sku}}</td><td>{{name}}</td><td>{{stock}}</td><td>{{../lowStockThreshold}}</td><td><span class="status {{stockStatusClass}}">{{stockStatus}}</span></td></tr>{{/ifCond}}
+                  {{/each}}
+                </tbody>
+              </table>
+            {{/unless}}
+          {{/if}}
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

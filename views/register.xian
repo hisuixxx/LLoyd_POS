@@ -1,0 +1,15 @@
+{{> head}}
+<body>
+  <main class="classic-auth-page">
+    <form class="classic-auth-card" method="POST" action="/register">
+      <h1>Register</h1>
+      <input type="text" name="name" placeholder="Name" required />
+      <input type="email" name="email" placeholder="Admin@gmail.com" required />
+      <input type="password" name="password" placeholder="Password" minlength="6" required />
+      <button class="classic-register-btn" type="submit">Register</button>
+      <p>Already have an account? <a href="/login">Login</a></p>
+    </form>
+    <footer class="classic-auth-footer">© 2026 XianFire Framework — Built with <span>❤</span> at Mindoro State University</footer>
+  </main>
+</body>
+</html>

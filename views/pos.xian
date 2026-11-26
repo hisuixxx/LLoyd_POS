@@ -1,0 +1,335 @@
+{{> head}}
+<style>
+  /* Receipt Modal & Print Styles */
+  .receipt-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(10, 16, 12, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .receipt-modal-card {
+    background: #1a211d;
+    border: 1px solid #26352b;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 380px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    display: flex;
+    flex-direction: column;
+  }
+  .receipt-paper {
+    background: #ffffff;
+    color: #1a1a1a;
+    padding: 24px 20px;
+    margin: 16px;
+    border-radius: 8px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    line-height: 1.4;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  }
+  .receipt-header {
+    text-align: center;
+  }
+  .receipt-brand {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    font-family: "DM Sans", -apple-system, sans-serif;
+    color: #18221c;
+  }
+  .receipt-tagline {
+    font-size: 10px;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  .receipt-dashed {
+    border-top: 1px dashed #888;
+    margin: 10px 0;
+  }
+  .receipt-title {
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .receipt-meta {
+    font-size: 11px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .receipt-meta div {
+    display: flex;
+    justify-content: space-between;
+  }
+  .receipt-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 11px;
+  }
+  .receipt-items-table th {
+    border-bottom: 1px dashed #888;
+    padding: 4px 0;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+  .receipt-items-table td {
+    padding: 5px 0;
+    vertical-align: top;
+  }
+  .receipt-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+  }
+  .receipt-total-row {
+    font-size: 14px;
+    font-weight: 800;
+    border-top: 1px dashed #888;
+    padding-top: 6px;
+    margin-top: 3px;
+  }
+  .receipt-footer {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 11px;
+  }
+  .receipt-small {
+    font-size: 9px;
+    color: #777;
+    margin-top: 2px;
+  }
+  .receipt-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px 16px;
+  }
+  .btn-receipt-print {
+    flex: 1;
+    height: 42px;
+    border: 0;
+    border-radius: 8px;
+    background: #2f6547;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .btn-receipt-print:hover {
+    background: #3b7c58;
+  }
+  .btn-receipt-close {
+    flex: 1;
+    height: 42px;
+    border: 1px solid #334139;
+    border-radius: 8px;
+    background: #202824;
+    color: #edf2ee;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-receipt-close:hover {
+    background: #26312c;
+  }
+
+  @media print {
+    body * {
+      visibility: hidden !important;
+    }
+    #receiptPrintArea, #receiptPrintArea * {
+      visibility: visible !important;
+    }
+    #receiptPrintArea {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 80mm !important;
+      margin: 0 !important;
+      padding: 6mm !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+  }
+</style>
+
+<body>
+  <main class="pos-app-shell">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark">R</span><span>RestoPOS</span></div>
+      <div class="nav-label">OVERVIEW</div>
+      <nav class="side-nav">
+        <a href="/dashboard"><span class="nav-dot"></span><span>Dashboard</span></a>
+        <a class="active" href="/pos"><span class="nav-dot"></span><span>Point of Sale</span></a>
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/reports"><span class="nav-dot"></span><span>Reports</span></a>
+        <a href="/archive"><span class="nav-dot"></span><span>Archive</span></a>
+      </nav>
+      {{#ifCond userRole "admin"}}
+      <div class="nav-label">MANAGEMENT</div>
+      <nav class="side-nav">
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/inventory"><span class="nav-dot"></span><span>Inventory</span></a>
+        <a href="/customers"><span class="nav-dot"></span><span>Customers</span></a>
+        <a href="/suppliers"><span class="nav-dot"></span><span>Suppliers</span></a>
+      </nav>
+      <div class="nav-label">ADMINISTRATION</div>
+      <nav class="side-nav"><a href="/users"><span class="nav-dot"></span><span>User Accounts</span></a></nav>
+      <div class="nav-label">OPERATIONS</div>
+      <nav class="side-nav">
+        <a href="/purchases"><span class="nav-dot"></span><span>Purchases</span></a>
+      </nav>
+      {{/ifCond}}
+    </aside>
+
+    <section class="pos-main">
+      <header class="pos-toolbar">
+        <div class="pos-search-box"><span>⌕</span><input id="productSearch" placeholder="Search products..." autocomplete="off"></div>
+        <div class="pos-account">
+          <div class="avatar" data-user-avatar>{{userName}}</div>
+          <div class="profile-copy">
+            <div class="profile-name">{{userName}}</div>
+            <div class="profile-role">{{userRole}}</div>
+          </div>
+          <a href="/logout" class="top-signout">Sign out</a>
+        </div>
+      </header>
+
+      <section class="pos-body">
+        <div class="catalog">
+          <div class="product-grid">
+            {{#each products}}
+            <article class="product-card {{#unless available}}out-of-stock{{/unless}}" data-id="{{id}}" data-name="{{name}}" data-price="{{price}}" data-stock="{{stock}}" role="button" tabindex="0" aria-label="Add {{name}} to cart">
+              <div class="product-image">
+                {{#if imageUrl}}
+                  <img src="{{imageUrl}}" alt="{{name}}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                  <span class="product-image-fallback">{{name}}</span>
+                {{else}}
+                  <span class="product-image-fallback product-no-image">{{name}}</span>
+                {{/if}}
+              </div>
+              <div class="product-card-details">
+                <span class="product-name">{{name}}</span>
+                <span class="availability {{availabilityClass}}">{{availabilityLabel}}</span>
+                <div class="product-card-footer">
+                  <strong class="product-price">₱{{price}}</strong>
+                  <span class="product-stock-count">{{stock}} in stock</span>
+                </div>
+              </div>
+            </article>
+            {{/each}}
+          </div>
+          {{#unless products}}
+            <div class="empty-products">
+              <strong>No products available</strong>
+              <p>Add active products with stock before starting a sale.</p>
+              <a href="/products" class="primary-btn compact">Manage Products</a>
+            </div>
+          {{/unless}}
+        </div>
+
+        <aside class="cart-panel reference-cart">
+          <div class="cart-heading">
+            <div>
+              <div class="panel-title">Cart</div>
+              <div class="panel-subtitle">Review your order</div>
+            </div>
+            <button id="clearCartBtn" class="cart-clear" type="button">Clear Cart</button>
+          </div>
+          <select id="customerId"><option value="">Walk-in customer</option>{{#each customers}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+          <div id="cartItems" class="cart-items"><p class="empty-cart">Cart is empty</p></div>
+          <div class="cart-summary">
+            <div><span>Subtotal</span><strong id="subtotal">₱0.00</strong></div>
+            <div><span>Tax (12%)</span><strong id="tax">₱0.00</strong></div>
+            <div class="grand-total"><span>Total</span><strong id="total">₱0.00</strong></div>
+          </div>
+          <select id="paymentMethod"><option value="cash">Cash</option><option value="card">Card</option><option value="digital">Digital Wallet</option></select>
+          <button id="checkoutBtn" class="primary-btn" type="button">Complete Sale</button>
+        </aside>
+      </section>
+    </section>
+  </main>
+
+  <!-- Official Receipt Modal -->
+  <div id="receiptModal" class="receipt-modal-backdrop" aria-hidden="true" style="display:none;">
+    <div class="receipt-modal-card">
+      <div class="receipt-paper" id="receiptPrintArea">
+        <div class="receipt-header">
+          <div class="receipt-brand">RestoPOS</div>
+          <div class="receipt-tagline">Smarter. Faster. Better.</div>
+          <div class="receipt-dashed"></div>
+          <div class="receipt-title">OFFICIAL RECEIPT</div>
+          <div class="receipt-meta">
+            <div><span>Invoice:</span> <strong id="receiptInvoice"></strong></div>
+            <div><span>Date:</span> <span id="receiptDate"></span></div>
+            <div><span>Cashier:</span> <span id="receiptCashier">{{userName}}</span></div>
+            <div><span>Customer:</span> <span id="receiptCustomer">Walk-in</span></div>
+            <div><span>Payment:</span> <span id="receiptPayment">Cash</span></div>
+          </div>
+          <div class="receipt-dashed"></div>
+        </div>
+
+        <table class="receipt-items-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Item</th>
+              <th style="text-align:center;">Qty</th>
+              <th style="text-align:right;">Price</th>
+              <th style="text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody id="receiptItemsList">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+
+        <div class="receipt-dashed"></div>
+
+        <div class="receipt-summary">
+          <div class="receipt-row"><span>Subtotal:</span> <span id="receiptSubtotal">₱0.00</span></div>
+          <div class="receipt-row"><span>Tax (12%):</span> <span id="receiptTax">₱0.00</span></div>
+          <div class="receipt-row" id="receiptDiscountRow" style="display:none;"><span>Discount:</span> <span id="receiptDiscount">₱0.00</span></div>
+          <div class="receipt-row receipt-total-row"><span>TOTAL:</span> <strong id="receiptTotal">₱0.00</strong></div>
+        </div>
+
+        <div class="receipt-dashed"></div>
+
+        <div class="receipt-footer">
+          <p>Thank you for dining with us!</p>
+          <p class="receipt-small">Please come again.</p>
+        </div>
+      </div>
+
+      <div class="receipt-actions">
+        <button type="button" id="printReceiptBtn" class="btn-receipt-print">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print Receipt
+        </button>
+        <button type="button" id="closeReceiptBtn" class="btn-receipt-close">New Sale / Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/pos.js?v=15"></script>
+</body>
+</html>

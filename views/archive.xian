@@ -1,0 +1,533 @@
+{{> head}}
+<style>
+  :root {
+    --servesync-bg: #111512;
+    --servesync-sidebar: #1a211d;
+    --servesync-card: #1a211d;
+    --servesync-card-border: #303a34;
+    --servesync-input-bg: #202824;
+    --servesync-teal: #8acb74;
+    --servesync-teal-hover: #a4da91;
+    --servesync-teal-dark: #263b30;
+    --servesync-teal-border: #3a5543;
+    --servesync-text: #edf2ee;
+    --servesync-muted: #9da8a1;
+  }
+
+  body {
+    background-color: var(--servesync-bg) !important;
+    color: var(--servesync-text) !important;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  .servesync-shell {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+    background: var(--servesync-bg);
+  }
+
+  /* Left Sidebar */
+  .servesync-sidebar {
+    background: var(--servesync-sidebar);
+    border-right: 1px solid var(--servesync-card-border);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .servesync-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 4px;
+  }
+
+  .servesync-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+    display: inline-block;
+  }
+
+  .servesync-title {
+    font-family: "Manrope", sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+  }
+
+  .servesync-badge-admin {
+    align-self: flex-start;
+    background: #0d2821;
+    color: #34d399;
+    border: 1px solid #14493a;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+  }
+
+  .servesync-nav-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #475569;
+    margin: 12px 4px 6px;
+    text-transform: uppercase;
+  }
+
+  .servesync-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .servesync-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    color: var(--servesync-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .servesync-nav a:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .servesync-nav a.active {
+    background: #0d2821 !important;
+    color: #2dd4bf !important;
+    font-weight: 700;
+  }
+
+  /* Main Area */
+  .servesync-main {
+    padding: 0;
+    min-width: 0;
+  }
+
+  .servesync-main>.topbar{background:#1a211d;border-color:#303a34}
+  .servesync-main>.topbar h1,.servesync-main .profile-name{color:#edf2ee}
+  .servesync-main .profile-role{color:#9da8a1}
+  .servesync-main .top-signout{background:#202824;border-color:#3a463f;color:#edf2ee}
+  .servesync-main .top-signout:hover{background:#26312c;border-color:#4b5c51;color:#fff}
+
+  /* Back to Products Link */
+  .back-link-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+
+  .back-to-products {
+    color: var(--servesync-teal);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s;
+  }
+
+  .back-to-products:hover {
+    color: var(--servesync-teal-hover);
+    text-decoration: underline;
+  }
+
+  /* Card Panel */
+  .servesync-card {
+    background: var(--servesync-card);
+    border: 1px solid var(--servesync-card-border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Search Input */
+  .search-input-wrap {
+    margin-bottom: 22px;
+  }
+
+  .servesync-search-input {
+    width: 300px;
+    max-width: 100%;
+    height: 40px;
+    background: var(--servesync-input-bg);
+    border: 1px solid var(--servesync-card-border);
+    border-radius: 8px;
+    padding: 0 14px;
+    color: #ffffff;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s;
+  }
+
+  .servesync-search-input:focus {
+    border-color: #2dd4bf;
+    box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.15);
+  }
+
+  .servesync-search-input::placeholder {
+    color: #475569;
+  }
+
+  /* Table */
+  .servesync-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+
+  .servesync-table th {
+    text-align: left;
+    padding: 12px 14px;
+    color: var(--servesync-teal);
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--servesync-card-border);
+  }
+
+  .servesync-table th:last-child {
+    text-align: right;
+  }
+
+  .servesync-table td {
+    padding: 18px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 14px;
+    color: #cbd5e1;
+    vertical-align: middle;
+  }
+
+  .servesync-table tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .servesync-table td.prod-name {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .servesync-table td.prod-price {
+    color: #ffffff;
+    font-weight: 500;
+  }
+
+  .servesync-table td.prod-date {
+    color: #94a3b8;
+    font-size: 13px;
+  }
+
+  .servesync-table td.prod-action {
+    text-align: right;
+  }
+
+  /* Restore Button (Solid bright mint/teal button matching image) */
+  .btn-restore-teal {
+    background-color: var(--servesync-teal);
+    color: #022c22;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 20px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 8px rgba(45, 212, 191, 0.25);
+  }
+
+  .btn-restore-teal:hover {
+    background-color: var(--servesync-teal-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(45, 212, 191, 0.4);
+  }
+
+  /* Pagination Bar */
+  .pagination-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .pagination-btn {
+    background: var(--servesync-teal-dark);
+    color: var(--servesync-teal);
+    border: 1px solid var(--servesync-teal-border);
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .pagination-btn:hover:not(:disabled) {
+    background: #14493a;
+    color: #5eead4;
+  }
+
+  .pagination-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .pagination-info {
+    color: var(--servesync-muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .alert-box {
+    padding: 12px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .alert-success {
+    background: #0d2821;
+    color: #4ade80;
+    border: 1px solid #14493a;
+  }
+  .alert-danger {
+    background: #3b1818;
+    color: #f87171;
+    border: 1px solid #6b2626;
+  }
+
+  @media(max-width: 900px) {
+    .servesync-main {
+      padding: 0;
+    }
+  }
+  .app-shell .sidebar{background:#1a211d;border-color:#26352b}
+  .app-shell .side-brand{color:#edf2ee}
+  .app-shell .nav-label{color:#717d75}
+  .app-shell .side-nav a{color:#aeb8b2}
+  .app-shell .side-nav a.active{background:#24362d;color:#9acaaa}
+  .servesync-main .content{padding:26px 32px 40px}
+  .servesync-main .back-link-row,.servesync-main .alert-box,.servesync-main .servesync-card{margin:0 0 16px}
+  .servesync-card{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .servesync-search-input::placeholder{color:#9da8a1}
+  .servesync-table td{color:#cbd5ce}
+  .servesync-table td.prod-date{color:#9da8a1}
+  .btn-restore-teal{background:#2f6547;color:#fff;box-shadow:none}
+  .btn-restore-teal:hover{background:#3b7c58;box-shadow:none}
+  .pagination-btn{background:#263b30;color:#9acaaa;border-color:#3a5543}
+  .pagination-btn:hover:not(:disabled){background:#315f45;color:#fff}
+  .pagination-info{color:#9da8a1}
+  @media(max-width:620px){
+    .servesync-main>.topbar{padding:0 16px}
+    .servesync-main .content{padding:16px}
+    .servesync-card{padding:16px;overflow-x:auto}
+  }
+</style>
+
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark">R</span><span>RestoPOS</span></div>
+      <div class="nav-label">OVERVIEW</div>
+      <nav class="side-nav">
+        <a href="/dashboard"><span class="nav-dot"></span><span>Dashboard</span></a>
+        <a href="/pos"><span class="nav-dot"></span><span>Point of Sale</span></a>
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/reports"><span class="nav-dot"></span><span>Reports</span></a>
+        <a class="active" href="/archive"><span class="nav-dot"></span><span>Archive</span></a>
+      </nav>
+      {{#ifCond userRole "admin"}}
+      <div class="nav-label">MANAGEMENT</div>
+      <nav class="side-nav">
+        <a href="/inventory"><span class="nav-dot"></span><span>Inventory</span></a>
+        <a href="/customers"><span class="nav-dot"></span><span>Customers</span></a>
+        <a href="/suppliers"><span class="nav-dot"></span><span>Suppliers</span></a>
+      </nav>
+      <div class="nav-label">ADMINISTRATION</div>
+      <nav class="side-nav"><a href="/users"><span class="nav-dot"></span><span>User Accounts</span></a></nav>
+      <div class="nav-label">OPERATIONS</div>
+      <nav class="side-nav"><a href="/purchases"><span class="nav-dot"></span><span>Purchases</span></a></nav>
+      {{/ifCond}}
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <section class="servesync-main">
+      <!-- Top Bar Header -->
+      <header class="topbar">
+        <h1>Product Archive</h1>
+        <div class="top-actions">
+          <div class="avatar" data-user-avatar>{{userName}}</div>
+          <div class="profile-copy">
+            <div class="profile-name">{{userName}}</div>
+            <div class="profile-role">{{userRole}}</div>
+          </div>
+          <a href="/logout" class="top-signout">Sign out</a>
+        </div>
+      </header>
+
+      <div class="content">
+      <!-- Back Link -->
+      <div class="back-link-row">
+        <a href="/products" class="back-to-products">← Back to Products</a>
+      </div>
+
+      <!-- Flash Messages -->
+      {{#if success_msg}}
+        <div class="alert-box alert-success">{{success_msg}}</div>
+      {{/if}}
+      {{#if error_msg}}
+        <div class="alert-box alert-danger">{{error_msg}}</div>
+      {{/if}}
+
+      <!-- Main Content Card -->
+      <div class="servesync-card">
+        <!-- Search Input -->
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="archiveSearchInput"
+            class="servesync-search-input"
+            placeholder="Search archived products"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Archived Products Table -->
+        <table class="servesync-table" id="archiveTable">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Archived At</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="archiveTableBody">
+            {{#if archivedProducts.length}}
+              {{#each archivedProducts}}
+                <tr data-search="{{productName}} {{priceLabel}}">
+                  <td class="prod-name">{{productName}}</td>
+                  <td class="prod-price">{{priceLabel}}</td>
+                  <td class="prod-date">{{archivedAtFormatted}}</td>
+                  <td class="prod-action">
+                    <form method="POST" action="/archive/products/{{id}}/restore" class="confirm-action" data-confirm="Restore this product back to the active catalog?" style="display:inline;">
+                      <button type="submit" class="btn-restore-teal">Restore</button>
+                    </form>
+                  </td>
+                </tr>
+              {{/each}}
+            {{else}}
+              <tr>
+                <td colspan="4" style="text-align:center;padding:40px;color:#64748b;">
+                  No archived products yet. Archive a product from the Products page and it will appear here.
+                </td>
+              </tr>
+            {{/if}}
+          </tbody>
+        </table>
+
+        <!-- Bottom Pagination Controls -->
+        <div class="pagination-row">
+          <button type="button" id="btnPrev" class="pagination-btn" disabled>Previous</button>
+          <span class="pagination-info" id="paginationInfo">Page 1 of 1 · {{totalArchivedProducts}} records</span>
+          <button type="button" id="btnNext" class="pagination-btn" disabled>Next</button>
+        </div>
+      </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Real-time Search and Dynamic Pagination Filter
+    const searchInput = document.getElementById("archiveSearchInput");
+    const tableBody = document.getElementById("archiveTableBody");
+    const paginationInfo = document.getElementById("paginationInfo");
+    const rows = Array.from(tableBody.querySelectorAll("tr[data-search]"));
+
+    if (rows.length === 0 && !tableBody.querySelector("tr:not([data-search])")) {
+      const emptyRow = document.createElement("tr");
+      const emptyCell = document.createElement("td");
+      emptyCell.colSpan = 5;
+      emptyCell.style.cssText = "text-align:center;padding:40px;color:#9da8a1;";
+      emptyCell.textContent = "No archived products yet. Archive a product from the Products page and it will appear here.";
+      emptyRow.appendChild(emptyCell);
+      tableBody.appendChild(emptyRow);
+    }
+
+    if (paginationInfo) {
+      paginationInfo.textContent = `Page 1 of 1 · ${rows.length} records`;
+    }
+
+    document.querySelectorAll(".prod-date").forEach(cell => {
+      const originalDate = cell.textContent.trim();
+      if (!/\bGMT[+-]\d{4}\b/.test(originalDate)) return;
+      const date = new Date(originalDate);
+      if (Number.isNaN(date.getTime())) return;
+      cell.textContent = new Intl.DateTimeFormat("en-PH", {
+        timeZone: "Asia/Manila",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(date);
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        const query = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+          const content = (row.getAttribute("data-search") || "").toLowerCase();
+          if (content.includes(query)) {
+            row.style.display = "";
+            visibleCount++;
+          } else {
+            row.style.display = "none";
+          }
+        });
+
+        if (paginationInfo) {
+          paginationInfo.textContent = `Page 1 of 1 · ${visibleCount} records`;
+        }
+      });
+    }
+
+    // Confirmation pop-up for Restore
+    document.querySelectorAll(".confirm-action").forEach(form => {
+      form.addEventListener("submit", function (e) {
+        const msg = this.dataset.confirm || "Are you sure?";
+        if (!window.confirm(msg)) {
+          e.preventDefault();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+{{> head}}
+<style>
+  .status-select-pill {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 4px 22px 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    text-transform: lowercase;
+    outline: none;
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    background-size: 10px 10px;
+    transition: all 0.15s ease;
+  }
+  .status-pill-completed {
+    background-color: #143823;
+    color: #4ade80;
+    border: 1px solid #225e39;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%234ade80' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  }
+  .status-pill-void {
+    background-color: #3b1818;
+    color: #f87171;
+    border: 1px solid #6b2626;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23f87171' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  }
+  .status-select-pill:hover {
+    filter: brightness(1.18);
+    transform: scale(1.02);
+  }
+  #toggleArchiveBtn:hover {
+    background: #27332c !important;
+    border-color: #44594c !important;
+  }
+</style>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark">R</span><span>RestoPOS</span></div>
+      <div class="nav-label">OVERVIEW</div>
+      <nav class="side-nav">
+        <a href="/dashboard"><span class="nav-dot"></span><span>Dashboard</span></a>
+        <a href="/pos"><span class="nav-dot"></span><span>Point of Sale</span></a>
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a class="active" href="/reports"><span class="nav-dot"></span><span>Reports</span></a>
+        <a href="/archive"><span class="nav-dot"></span><span>Archive</span></a>
+      </nav>
+      {{#ifCond userRole "admin"}}
+      <div class="nav-label">MANAGEMENT</div>
+      <nav class="side-nav">
+        <a href="/products"><span class="nav-dot"></span><span>Products</span></a>
+        <a href="/inventory"><span class="nav-dot"></span><span>Inventory</span></a>
+        <a href="/customers"><span class="nav-dot"></span><span>Customers</span></a>
+        <a href="/suppliers"><span class="nav-dot"></span><span>Suppliers</span></a>
+      </nav>
+      <div class="nav-label">ADMINISTRATION</div>
+      <nav class="side-nav"><a href="/users"><span class="nav-dot"></span><span>User Accounts</span></a></nav>
+      <div class="nav-label">OPERATIONS</div>
+      <nav class="side-nav">
+        <a href="/purchases"><span class="nav-dot"></span><span>Purchases</span></a>
+      </nav>
+      {{/ifCond}}
+    </aside>
+    <section class="main-area">
+      <header class="topbar">
+        <h1>Reports &amp; Analytics</h1>
+        <div class="top-actions">
+          <div class="avatar" data-user-avatar>{{userName}}</div>
+          <div class="profile-copy"><div class="profile-name">{{userName}}</div><div class="profile-role">{{userRole}}</div></div>
+          <a href="/logout" class="top-signout">Sign out</a>
+        </div>
+      </header>
+      <div class="content">
+        {{#if success_msg}}<div class="alert" style="background:#143823;color:#4ade80;padding:12px;border-radius:8px;margin-bottom:16px;">{{success_msg}}</div>{{/if}}
+        {{#if error_msg}}<div class="alert alert-error" style="background:#3b1818;color:#f87171;padding:12px;border-radius:8px;margin-bottom:16px;">{{error_msg}}</div>{{/if}}
+        <section class="panel table-panel">
+          <div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="panel-title" id="reportViewTitle" style="display:flex;align-items:center;gap:10px;">
+              <span id="titleMainText">Sales &amp; Transactions</span>
+              <span id="titleBadge" style="font-size:12px;background:#143823;color:#4ade80;padding:2px 8px;border-radius:999px;font-weight:700;">Active</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button id="toggleArchiveBtn" class="secondary-btn compact" type="button" style="background:#1e2621;border:1px solid #334438;color:#edf2ee;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13px;transition:all 0.15s ease;">
+                <span id="archiveBtnIcon">📦</span>
+                <span id="archiveBtnLabel">Archive History</span>
+                <span id="archiveCountBadge" style="background:#3b1818;color:#f87171;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid #6b2626;">{{#if archivedCount}}{{archivedCount}}{{else}}0{{/if}}</span>
+              </button>
+              <div class="report-download-menu">
+                <button id="downloadReportBtn" class="primary-btn compact" type="button" aria-haspopup="true" aria-expanded="false">Download Report</button>
+                <div id="downloadReportOptions" class="report-download-options" hidden>
+                  <button type="button" data-report-format="word">Word (.doc)</button>
+                  <button type="button" data-report-format="excel">Excel (.xls)</button>
+                  <button type="button" data-report-format="pdf">PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <table class="data-table" id="reportTable">
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Invoice #</th>
+                <th>Items Ordered</th>
+                <th>Subtotal</th>
+                <th>Tax</th>
+                <th>Discount</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th id="thActionHeader">Archive</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each records}}
+              <tr data-id="{{id}}" data-archived="{{#if isVoided}}true{{else}}false{{/if}}" class="report-row {{#if isVoided}}row-archived{{else}}row-active{{/if}}">
+                <td>{{#if createdAtLabel}}{{createdAtLabel}}{{else}}{{createdAt}}{{/if}}</td>
+                <td>{{#if invoiceNo}}{{invoiceNo}}{{else}}Invoice unavailable{{/if}}</td>
+                <td class="cell-items" data-items="{{#if items}}{{items}}{{/if}}">{{#if itemsOrdered}}{{itemsOrdered}}{{else}}{{#each items}}{{#if name}}{{name}}{{else}}{{#if productName}}{{productName}}{{else}}Product{{/if}}{{/if}} x {{#if quantity}}{{quantity}}{{else}}1{{/if}}{{#unless @last}}, {{/unless}}{{else}}{{#if itemsCountText}}{{itemsCountText}}{{else}}POS Order x 1{{/if}}{{/each}}{{/if}}</td>
+                <td>{{#if subtotalLabel}}{{subtotalLabel}}{{else}}₱{{subtotal}}{{/if}}</td>
+                <td>{{#if taxLabel}}{{taxLabel}}{{else}}₱{{tax}}{{/if}}</td>
+                <td>{{#if discountLabel}}{{discountLabel}}{{else}}₱{{discount}}{{/if}}</td>
+                <td>{{#if totalLabel}}{{totalLabel}}{{else}}₱{{total}}{{/if}}</td>
+                <td>{{#if paymentLabel}}{{paymentLabel}}{{else}}{{paymentMethod}}{{/if}}</td>
+                <td class="cell-status">
+                  {{#if ../isAdmin}}
+                    <form method="POST" action="/sales/{{id}}/status" class="status-change-form" style="margin:0;">
+                      <select name="status" class="status-select-pill {{#if isVoided}}status-pill-void{{else}}status-pill-completed{{/if}}" title="Click to choose status (completed or void)">
+                        <option value="completed" {{#unless isVoided}}selected{{/unless}}>completed</option>
+                        <option value="void" {{#if isVoided}}selected{{/if}}>void</option>
+                      </select>
+                    </form>
+                  {{else}}
+                    {{#if isVoided}}
+                      <span class="status status-unavailable" style="background:#3b1818;color:#f87171;border:1px solid #6b2626;">archived</span>
+                    {{else}}
+                      <span class="status status-available" style="background:#143823;color:#4ade80;border:1px solid #225e39;">completed</span>
+                    {{/if}}
+                  {{/if}}
+                </td>
+                <td class="cell-action">
+                  {{#if isVoided}}
+                    {{#if ../isAdmin}}
+                      <form method="POST" action="/sales/{{id}}/status" class="confirm-action" data-confirm="Restore this transaction back to active completed sales?">
+                        <input type="hidden" name="status" value="completed">
+                        <button class="link-btn" type="submit" style="color:#4ade80;font-weight:700;">Restore</button>
+                      </form>
+                    {{else}}
+                      <span style="color:#f87171;font-weight:700;">Archived</span>
+                    {{/if}}
+                  {{else}}
+                    {{#if ../isAdmin}}
+                      <form method="POST" action="/sales/{{id}}/void" class="confirm-action" data-confirm="Archive this sale and move to Archive History?">
+                        <button class="link-btn danger" type="submit" style="color:#ef4444;font-weight:700;">Archive</button>
+                      </form>
+                    {{else}}
+                      —
+                    {{/if}}
+                  {{/if}}
+                </td>
+              </tr>
+              {{else}}
+              {{#each sales}}
+              <tr data-id="{{id}}" data-archived="{{#if isVoided}}true{{else}}false{{/if}}" class="report-row {{#if isVoided}}row-archived{{else}}row-active{{/if}}">
+                <td>{{#if createdAtLabel}}{{createdAtLabel}}{{else}}{{createdAt}}{{/if}}</td>
+                <td>{{#if invoiceNo}}{{invoiceNo}}{{else}}Invoice unavailable{{/if}}</td>
+                <td class="cell-items" data-items="{{#if items}}{{items}}{{/if}}">{{#if itemsOrdered}}{{itemsOrdered}}{{else}}{{#each items}}{{#if name}}{{name}}{{else}}{{#if productName}}{{productName}}{{else}}Product{{/if}}{{/if}} x {{#if quantity}}{{quantity}}{{else}}1{{/if}}{{#unless @last}}, {{/unless}}{{else}}{{#if itemsCountText}}{{itemsCountText}}{{else}}POS Order x 1{{/if}}{{/each}}{{/if}}</td>
+                <td>{{#if subtotalLabel}}{{subtotalLabel}}{{else}}₱{{subtotal}}{{/if}}</td>
+                <td>{{#if taxLabel}}{{taxLabel}}{{else}}₱{{tax}}{{/if}}</td>
+                <td>{{#if discountLabel}}{{discountLabel}}{{else}}₱{{discount}}{{/if}}</td>
+                <td>{{#if totalLabel}}{{totalLabel}}{{else}}₱{{total}}{{/if}}</td>
+                <td>{{#if paymentLabel}}{{paymentLabel}}{{else}}{{paymentMethod}}{{/if}}</td>
+                <td class="cell-status">
+                  {{#if ../isAdmin}}
+                    <form method="POST" action="/sales/{{id}}/status" class="status-change-form" style="margin:0;">
+                      <select name="status" class="status-select-pill {{#if isVoided}}status-pill-void{{else}}status-pill-completed{{/if}}" title="Click to choose status (completed or void)">
+                        <option value="completed" {{#unless isVoided}}selected{{/unless}}>completed</option>
+                        <option value="void" {{#if isVoided}}selected{{/if}}>void</option>
+                      </select>
+                    </form>
+                  {{else}}
+                    {{#if isVoided}}
+                      <span class="status status-unavailable" style="background:#3b1818;color:#f87171;border:1px solid #6b2626;">archived</span>
+                    {{else}}
+                      <span class="status status-available" style="background:#143823;color:#4ade80;border:1px solid #225e39;">completed</span>
+                    {{/if}}
+                  {{/if}}
+                </td>
+                <td class="cell-action">
+                  {{#if isVoided}}
+                    {{#if ../isAdmin}}
+                      <form method="POST" action="/sales/{{id}}/status" class="confirm-action" data-confirm="Restore this transaction back to active completed sales?">
+                        <input type="hidden" name="status" value="completed">
+                        <button class="link-btn" type="submit" style="color:#4ade80;font-weight:700;">Restore</button>
+                      </form>
+                    {{else}}
+                      <span style="color:#f87171;font-weight:700;">Archived</span>
+                    {{/if}}
+                  {{else}}
+                    {{#if ../isAdmin}}
+                      <form method="POST" action="/sales/{{id}}/void" class="confirm-action" data-confirm="Archive this sale and move to Archive History?">
+                        <button class="link-btn danger" type="submit" style="color:#ef4444;font-weight:700;">Archive</button>
+                      </form>
+                    {{else}}
+                      —
+                    {{/if}}
+                  {{/if}}
+                </td>
+              </tr>
+              {{/each}}
+              {{/each}}
+              <tr id="emptyActiveRow" style="display:none;"><td colspan="10" style="text-align:center;padding:28px;color:#9da8a1;">No active orders recorded yet. Complete a sale in POS to show transactions here.</td></tr>
+              <tr id="emptyArchiveRow" style="display:none;"><td colspan="10" style="text-align:center;padding:28px;color:#9da8a1;">No archived orders yet. When you archive a sale, it will appear here.</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="/reports.js?v=4"></script>
+  <script>
+    (function() {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const tbody = document.querySelector("#reportTable tbody");
+      const toggleBtn = document.getElementById("toggleArchiveBtn");
+      const titleMainText = document.getElementById("titleMainText");
+      const titleBadge = document.getElementById("titleBadge");
+      const archiveBtnIcon = document.getElementById("archiveBtnIcon");
+      const archiveBtnLabel = document.getElementById("archiveBtnLabel");
+      const thActionHeader = document.getElementById("thActionHeader");
+      const emptyActiveRow = document.getElementById("emptyActiveRow");
+      const emptyArchiveRow = document.getElementById("emptyArchiveRow");
+      const archiveCountBadge = document.getElementById("archiveCountBadge");
+
+      const profileRole = document.querySelector(".profile-role")?.textContent.trim().toLowerCase() || "";
+      const isAdmin = profileRole === "admin";
+
+      // Check initial URL view param
+      const urlParams = new URLSearchParams(window.location.search);
+      let isArchiveMode = urlParams.get("view") === "archive";
+
+      const renderView = () => {
+        if (!tbody) return;
+        const rows = Array.from(tbody.querySelectorAll("tr.report-row"));
+
+        let visibleActiveCount = 0;
+        let visibleArchiveCount = 0;
+
+        rows.forEach(row => {
+          const isArchived = row.dataset.archived === "true";
+          if (isArchived) visibleArchiveCount++;
+          else visibleActiveCount++;
+
+          if (isArchiveMode) {
+            // Show only archived
+            row.style.display = isArchived ? "" : "none";
+          } else {
+            // Show only active
+            row.style.display = isArchived ? "none" : "";
+          }
+        });
+
+        if (archiveCountBadge) {
+          archiveCountBadge.textContent = String(visibleArchiveCount);
+        }
+
+        if (isArchiveMode) {
+          if (titleMainText) titleMainText.textContent = "Archive History";
+          if (titleBadge) {
+            titleBadge.textContent = "Archived";
+            titleBadge.style.background = "#3b1818";
+            titleBadge.style.color = "#f87171";
+          }
+          if (archiveBtnIcon) archiveBtnIcon.textContent = "←";
+          if (archiveBtnLabel) archiveBtnLabel.textContent = "View Active Sales";
+          if (thActionHeader) thActionHeader.textContent = "Action";
+          if (emptyActiveRow) emptyActiveRow.style.display = "none";
+          if (emptyArchiveRow) emptyArchiveRow.style.display = visibleArchiveCount === 0 ? "" : "none";
+        } else {
+          if (titleMainText) titleMainText.textContent = "Sales & Transactions";
+          if (titleBadge) {
+            titleBadge.textContent = "Active";
+            titleBadge.style.background = "#143823";
+            titleBadge.style.color = "#4ade80";
+          }
+          if (archiveBtnIcon) archiveBtnIcon.textContent = "📦";
+          if (archiveBtnLabel) archiveBtnLabel.textContent = "Archive History";
+          if (thActionHeader) thActionHeader.textContent = "Archive";
+          if (emptyArchiveRow) emptyArchiveRow.style.display = "none";
+          if (emptyActiveRow) emptyActiveRow.style.display = visibleActiveCount === 0 ? "" : "none";
+        }
+      };
+
+      const enhanceReportTable = () => {
+        if (!tbody) return;
+        const rows = Array.from(tbody.querySelectorAll("tr.report-row"));
+
+        rows.forEach(row => {
+          // 1. Format Date & Time
+          const dateCell = row.cells[0];
+          if (dateCell) {
+            const raw = dateCell.textContent.trim();
+            if (raw.includes("GMT") || raw.includes("Standard Time") || raw.length > 25) {
+              const d = new Date(raw);
+              if (!isNaN(d.getTime())) {
+                const mo = months[d.getMonth()];
+                const day = String(d.getDate()).padStart(2, "0");
+                const yr = d.getFullYear();
+                let hr = d.getHours();
+                const mn = String(d.getMinutes()).padStart(2, "0");
+                const ampm = hr >= 12 ? "PM" : "AM";
+                hr = hr % 12 || 12;
+                dateCell.textContent = `${mo} ${day}, ${yr} • ${String(hr).padStart(2, "0")}:${mn} ${ampm}`;
+                row.dataset.timestamp = String(d.getTime());
+              }
+            } else if (!isNaN(Date.parse(raw))) {
+              row.dataset.timestamp = String(new Date(raw).getTime());
+            }
+          }
+
+          // 2. Format Items Ordered
+          const itemsCell = row.cells[2];
+          if (itemsCell) {
+            const currentText = itemsCell.textContent.trim();
+            if (!currentText || currentText === "Order items unavailable") {
+              const rawItems = itemsCell.dataset.items;
+              let formatted = "";
+              if (rawItems) {
+                try {
+                  const parsed = typeof rawItems === "string" ? JSON.parse(rawItems) : rawItems;
+                  if (Array.isArray(parsed) && parsed.length > 0) {
+                    formatted = parsed.map(item => {
+                      const name = item.name || item.productName || item.foodName || "Product";
+                      const qty = item.quantity || item.qty || 1;
+                      return `${name} x ${qty}`;
+                    }).join(", ");
+                  }
+                } catch (_) {}
+              }
+              if (formatted) {
+                itemsCell.textContent = formatted;
+              } else if (!currentText) {
+                itemsCell.textContent = "POS Order x 1";
+              }
+            }
+          }
+
+          // 3. Status Column (Interactive select for Admin)
+          const statusCell = row.cells[8];
+          const isArchived = row.dataset.archived === "true";
+          const saleId = row.dataset.id || row.cells[1]?.textContent.trim().replace(/^INV-/, '');
+
+          if (statusCell && isAdmin && saleId) {
+            const existingSelect = statusCell.querySelector("select");
+            if (!existingSelect) {
+              statusCell.innerHTML = `
+                <form method="POST" action="/sales/${saleId}/status" class="status-change-form" style="margin:0;">
+                  <select name="status" class="status-select-pill ${isArchived ? 'status-pill-void' : 'status-pill-completed'}" title="Click to choose status (completed or void)">
+                    <option value="completed" ${!isArchived ? 'selected' : ''}>completed</option>
+                    <option value="void" ${isArchived ? 'selected' : ''}>void</option>
+                  </select>
+                </form>
+              `;
+            }
+          }
+
+          // 4. Action Column
+          const actionCell = row.cells[9];
+          if (actionCell && saleId) {
+            if (isArchived) {
+              if (isAdmin) {
+                actionCell.innerHTML = `
+                  <form method="POST" action="/sales/${saleId}/status" class="confirm-action" data-confirm="Restore this transaction back to active completed sales?">
+                    <input type="hidden" name="status" value="completed">
+                    <button class="link-btn" type="submit" style="color:#4ade80;font-weight:700;">Restore</button>
+                  </form>
+                `;
+              } else {
+                actionCell.innerHTML = '<span style="color:#f87171;font-weight:700;">Archived</span>';
+              }
+            } else {
+              if (isAdmin) {
+                actionCell.innerHTML = `
+                  <form method="POST" action="/sales/${saleId}/void" class="confirm-action" data-confirm="Archive this sale and move to Archive History?">
+                    <button class="link-btn danger" type="submit" style="color:#ef4444;font-weight:700;">Archive</button>
+                  </form>
+                `;
+              } else {
+                actionCell.innerHTML = '<span style="color:#717d75;">—</span>';
+              }
+            }
+          }
+        });
+
+        // 5. Sort newest orders to top (DESC)
+        if (rows.length > 1) {
+          rows.sort((a, b) => {
+            const tA = Number(a.dataset.timestamp) || 0;
+            const tB = Number(b.dataset.timestamp) || 0;
+            return tB - tA;
+          });
+          rows.forEach(r => tbody.appendChild(r));
+        }
+
+        renderView();
+      };
+
+      // Toggle button click listener
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          isArchiveMode = !isArchiveMode;
+          const newUrl = isArchiveMode ? "/reports?view=archive" : "/reports";
+          window.history.replaceState({}, "", newUrl);
+          renderView();
+        });
+      }
+
+      // Handle interactive status change
+      document.addEventListener("change", (e) => {
+        const select = e.target.closest(".status-select-pill");
+        if (!select) return;
+        const targetVal = select.value;
+        const isVoiding = targetVal === "void";
+        const confirmMsg = isVoiding
+          ? "Void this sale and move it to Archive History? (Stock will be restored)"
+          : "Restore this transaction to Completed? (Stock will be deducted)";
+        if (confirm(confirmMsg)) {
+          select.form.submit();
+        } else {
+          select.value = isVoiding ? "completed" : "void";
+        }
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", enhanceReportTable);
+      } else {
+        enhanceReportTable();
+      }
+    })();
+  </script>
+</body>
+</html>

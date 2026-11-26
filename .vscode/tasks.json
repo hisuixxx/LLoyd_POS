@@ -1,0 +1,17 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start RestoPOS server and check routes",
+			"type": "shell",
+			"command": "npm start",
+			"isBackground": true
+		},
+		{
+			"label": "Check RestoPOS routes",
+			"type": "shell",
+			"command": "curl.exe -s -o NUL -w \"/ %{http_code}\n\" http://localhost:3000/; curl.exe -s -o NUL -w \"/login %{http_code}\n\" http://localhost:3000/login; curl.exe -s -o NUL -w \"/dashboard %{http_code}\n\" http://localhost:3000/dashboard",
+			"isBackground": false
+		}
+	]
+}
